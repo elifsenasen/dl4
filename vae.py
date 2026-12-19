@@ -18,6 +18,8 @@ class VAE(nn.Module):
         z = reparameterize(mu, logvar)
         return self.decoder(z), mu, logvar
 
+    def kl(self, mu, logvar):
+        return kl_divergence(mu, logvar)
     def loss_function(self, logits, x, mu, logvar):
         # Reconstruction
         if self.output == 'bernoulli':
@@ -27,7 +29,7 @@ class VAE(nn.Module):
             target = (x * 255).round().long().squeeze(1)                            
             rec = F.cross_entropy(logits, target, reduction='none')                
             rec = rec.sum(dim=(1, 2))                                               
-        kl = kl_divergence(mu, logvar)                                              
+        kl = self.kl(mu, logvar)                                              
         return (rec + kl).mean()                                                    
 
     @torch.no_grad()
